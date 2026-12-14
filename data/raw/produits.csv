@@ -1,0 +1,126 @@
+﻿code_produit,libelle_produit,categorie,marque,unite_mesure,prix_achat,prix_vente,date_creation,code_fournisseur
+PRD0001,Détergent Premium 1,Électroménager,Omo,kg,32291.88,42198.97,2024-05-09,FOU007
+PRD0002,Pâtes Familial 2,Boissons,Unilever,unité,34206.63,9915.7,2024-05-15,FOU029
+PRD0003,Jus Classic 3,Entretien,Sivop,litre,4823.91,23043.67,2024-01-06,FOU038
+PRD0004,Détergent 1L 4,Entretien,IvoireDélice,carton,24246.21,58397.7,2024-02-15,FOU008
+PRD0005,Eau 1L 5,Alimentation,Mixa,L,26086.51,42392.48,2022-04-04,FOU006
+PRD0006,Lait Original 6,Produits frais,Unilever,unité,38525.47,52042.43,2024-02-18,FOU004
+PRD0007,Pâtes Nature 7,Entretien,Nestlé,kg,16815.6,12886.62,2023-07-01,FOU003
+PRD0008,Yaourt Nature 8,Produits frais,Coca-Cola,paquet,28665.28,32234.74,2023-05-17,FOU025
+PRD0009,Pâtes 500g 9,Boissons,Unilever,paquet,10077.78,19727.25,2022-04-25,FOU021
+PRD0010,Riz Original 10,Boissons,Nestlé,L,12231.4,"12974,58",2025-03-07,FOU005
+PRD0011,Café Classic 11,produits frais,Samsung,carton,-39839.57,"38713,97",2022-10-20,FOU009
+PRD0012,Savon Classic 12,Entretien,Omo,paquet,12007.69,35241.33,2025-04-10,FOU004
+PRD0013,Café Classic 13,Cosmétiques,Nescafé,pcs,22334.83,45444.62,2022-08-13,FOU029
+PRD0014,Yaourt Classic 14,Boissons,LocalFresh,paquet,3092.86,23144.51,2024-08-16,FOU004
+PRD0015,Jus Familial 15,Électroménager,IvoireDélice,unité,30756.54,32403.43,2023-07-01,FOU020
+PRD0016,Café Premium 16,Produits frais,Unilever,L,7327.56,593.42,2023-06-24,FOU040
+PRD0017,Savon Familial 17,Électroménager,Coca-Cola,litre,37914.7,30656.71,2023-02-12,FOU028
+PRD0018,Café Original 18, Boissons ,Nescafé,paquet,42919.11,55377.07,2022-01-02,FOU999
+PRD0019,Café 500g 19,Électroménager,IvoireDélice,unité,41827.16,52771.82,2023-09-22,FOU007
+PRD0020,Riz Classic 20,Boissons,Mixa,unité,4082.99,29365.03,2022-05-22,FOU004
+PRD0021,Savon Classic 21,ÉLECTROMÉNAGER,Samsung,paquet,7639.43,31849.36,2025-05-27,FOU036
+PRD0022,Lait Familial 22,Cosmétiques,Sivop,litre,18104.91,40432.54,2024-02-04,FOU004
+PRD0023,Eau 500g 23,Cosmétiques,Coca-Cola,kg,10305.21,20549.9,2025-04-19,FOU019
+PRD0024,Lait Familial 24,Électroménager,Sivop,unité,3426.94,38013.74,2023-04-14,FOU025
+PRD0025,Riz Original 25,Alimentation,Nestlé,unité,23258.49,16997.24,2024-09-21,FOU026
+PRD0026,Eau Classic 26,Boissons,Mixa,,21402.03,47163.32,2024-04-13,FOU007
+PRD0027,Huile Premium 27, Boissons ,LocalFresh,litre,19205.14,28234.67,2022-04-21,FOU040
+PRD0028,Yaourt Nature 28, Produits frais ,Coca-Cola,unité,18267.3,20622.44,2022-08-12,FOU027
+PRD0029,Lait Classic 29,Boissons,Omo,carton,6523.16,11335.89,2024-08-05,FOU015
+PRD0030,Huile 500g 30,Boissons,Omo,L,2513.83,59957.24,2022-01-31,FOU039
+PRD0031,Lait Classic 31, Alimentation ,LocalFresh,carton,21790.79,51933.16,2022-05-01,FOU040
+PRD0032,Sucre Premium 32,Boissons,LocalFresh,litre,41711.68,47193.71,2023-08-08,FOU001
+PRD0033,Téléviseur Nature 33, Cosmétiques ,Omo,carton,7177.16,18083.79,2022-04-30,FOU030
+PRD0034,Téléviseur Familial 34,Électroménager,IvoireDélice,litre,2808.15,"35216,98",2024-10-26,FOU025
+PRD0035,Savon Premium 35,Électroménager,Omo,unité,38347.58,4483.87,2022-05-20,FOU030
+PRD0036,Lait 500g 36,Produits frais,Coca-Cola,paquet,-11268.14,35833.34,2025-06-22,FOU028
+PRD0037,Sucre Nature 37,Alimentation,Mixa,paquet,23644.53,56108.49,2023-02-23,FOU040
+PRD0038,Téléviseur 1L 38,Produits frais,Sivop,litre,17961.42,"40432,74",2023-09-07,FOU040
+PRD0039,Café Original 39,Cosmétiques,Coca-Cola,unité,20758.28,59907.88,2022-07-24,FOU007
+PRD0040,Eau Classic 40, Alimentation ,Omo,litre,6177.43,21200.93,2022-05-21,FOU022
+PRD0041,Café 1L 41,Boissons,Nescafé,carton,37560.09,42330.98,2025-06-06,FOU002
+PRD0042,Eau Premium 42,Produits frais,Omo,litre,41946.08,6573.76,2022-10-03,FOU030
+PRD0043,Huile Premium 43,Entretien,Omo,kg,12437.58,36447.86,2023-12-04,FOU034
+PRD0044,Yaourt Nature 44,Boissons,Unilever,paquet,22111.8,54358.05,2022-04-15,FOU022
+PRD0045,Yaourt 500g 45,Alimentation,Unilever,unité,408.67,46358.71,2025-07-28,FOU038
+PRD0046,Savon Nature 46,Entretien,Samsung,paquet,31828.62,"33830,05",2022-08-18,FOU013
+PRD0047,Téléviseur Classic 47,Alimentation,Omo,L,37598.13,35117.57,2022-10-31,FOU007
+PRD0048,Savon Premium 48,COSMÉTIQUES,Unilever,litre,40479.42,47848.89,2022-03-23,FOU007
+PRD0049,Lait Nature 49,ENTRETIEN,Sivop,unité,16077.12,33769.06,2024-04-12,FOU001
+PRD0050,Téléviseur Classic 50,Électroménager,Sivop,kg,43935.22,48721.99,2024-04-24,FOU039
+PRD0051,Savon Nature 51, Alimentation ,Nestlé,carton,36150.02,51898.22,2023-05-24,FOU005
+PRD0052,Savon Original 52, Entretien ,Coca-Cola,carton,39279.46,51572.16,2023-04-01,FOU038
+PRD0053,Pâtes 1L 53,Boissons,Unilever,kg,10225.83,39737.98,2024-03-27,FOU013
+PRD0054,Jus Original 54,Entretien,Coca-Cola,litre,15963.79,30760.58,2025-10-23,FOU037
+PRD0055,Café Premium 55, Électroménager ,Coca-Cola,litre,8240.91,57767.05,2023-06-28,FOU009
+PRD0056,Huile Familial 56,Alimentation,LocalFresh,litre,32852.39,19095.17,2025-05-26,FOU033
+PRD0057,Huile 500g 57,Électroménager,Mixa,kg,11648.83,42643.6,2022-01-04,FOU017
+PRD0058,Eau Nature 58,ÉLECTROMÉNAGER,Sivop,litre,19550.56,56952.92,2023-11-08,FOU023
+PRD0059,Café Nature 59,Électroménager,Coca-Cola,litre,22943.73,40146.82,2023-10-31,FOU027
+PRD0060,Téléviseur 1L 60,Cosmétiques,Omo,kg,8834.84,40029.79,2024-02-16,FOU031
+PRD0061,Téléviseur Classic 61,Produits frais,Mixa,paquet,13717.51,33057.06,2022-01-01,FOU040
+PRD0062,Jus Classic 62,Entretien,LocalFresh,paquet,27398.11,19606.05,2024-06-23,FOU029
+PRD0063,Yaourt Classic 63,Cosmétiques,Omo,carton,35769.66,57605.99,2022-12-14,FOU012
+PRD0064,Huile 1L 64,Produits frais,Omo,paquet,15249.67,49178.04,2023-04-27,FOU016
+PRD0065,Jus Classic 65,Produits frais,Sivop,kg,1343.04,"14992,62",2024-08-31,FOU009
+PRD0066,Huile 500g 66,Électroménager,LocalFresh,paquet,8950.98,"41902,71",2024-10-09,FOU003
+PRD0067,Lait Classic 67,Cosmétiques,IvoireDélice,unité,35084.31,13442.93,2024-11-26,FOU004
+PRD0068,Riz Familial 68,Cosmétiques,Sivop,unité,20676.67,48164.43,2025-09-29,FOU009
+PRD0069,Eau Familial 69,Électroménager,Nestlé,carton,27666.19,43268.73,2024-10-30,FOU020
+PRD0070,Eau 500g 70,Cosmétiques,Nescafé,pcs,-20390.62,45205.9,2025-07-29,FOU999
+PRD0071,Eau 500g 71,Entretien,Sivop,litre,19934.3,42927.27,2023-04-26,FOU028
+PRD0072,Café 1L 72,Entretien,Omo,unité,6442.24,14183.18,2022-11-09,FOU033
+PRD0073,Lait Premium 73,Produits frais,LocalFresh,carton,15056.94,28169.09,2022-05-08,FOU023
+PRD0074,Sucre 500g 74, Boissons ,Mixa,unité,38588.76,46029.44,2024-02-19,FOU020
+PRD0075,Riz 1L 75,COSMÉTIQUES,Unilever,carton,38441.8,57224.45,2024-05-08,FOU038
+PRD0076,Téléviseur Nature 76,Électroménager,Omo,paquet,40427.06,29498.48,2023-07-13,FOU035
+PRD0077,Pâtes Premium 77,Cosmétiques,LocalFresh,litre,30182.09,47969.28,2022-12-05,FOU010
+PRD0078,Savon Familial 78,Cosmétiques,Omo,unité,40835.07,35676.81,2025-09-19,FOU010
+PRD0079,Huile Nature 79,Alimentation,LocalFresh,kg,39041.6,11231.05,2023-06-17,FOU031
+PRD0080,Café Classic 80,Cosmétiques,Samsung,litre,15353.15,52826.54,2023-07-24,FOU020
+PRD0081,Jus Original 81,Cosmétiques,Coca-Cola,carton,1117.4,32549.38,2023-12-18,FOU039
+PRD0082,Yaourt Premium 82,Boissons,IvoireDélice,unité,42745.13,12281.9,2022-02-11,FOU022
+PRD0083,Savon Classic 83,Électroménager,Nescafé,carton,-30208.28,"34012,59",2023-03-23,FOU019
+PRD0084,Téléviseur 1L 84,Cosmétiques,Nestlé,kg,27363.7,57838.59,2022-08-23,FOU024
+PRD0085,Jus Premium 85,Boissons,Mixa,unité,41817.7,34717.49,2024-02-08,FOU001
+PRD0086,Téléviseur Classic 86,Cosmétiques,Coca-Cola,paquet,31155.0,37783.65,2022-07-28,FOU034
+PRD0087,Jus Original 87,Produits frais,Mixa,unité,35881.17,34129.58,2022-03-26,FOU038
+PRD0088,Eau 500g 88,Entretien,Nestlé,unité,22891.75,20737.38,2024-05-10,FOU010
+PRD0089,Huile 500g 89,Cosmétiques,Nestlé,carton,31902.06,26355.03,2024-12-04,FOU004
+PRD0090,Jus Familial 90,Produits frais,Omo,carton,21053.1,49613.78,2025-04-28,FOU016
+PRD0091,Café Original 91,Entretien,Sivop,unité,12732.04,27267.8,2024-08-09,FOU033
+PRD0092,Détergent Nature 92,Électroménager,LocalFresh,litre,1534.32,51116.79,2023-01-08,FOU999
+PRD0093,Lait 1L 93,Cosmétiques,Unilever,litre,12764.72,35930.84,2023-07-20,FOU004
+PRD0094,Riz Familial 94,Électroménager,Sivop,unité,11050.68,24623.12,2025-02-11,FOU028
+PRD0095,Téléviseur 500g 95,Boissons,Samsung,carton,35733.75,5945.98,2023-03-30,FOU999
+PRD0096,Téléviseur Classic 96,Cosmétiques,Unilever,paquet,16763.67,33386.99,2023-12-06,FOU013
+PRD0097,Téléviseur Familial 97,Cosmétiques,Nestlé,litre,31702.76,16546.62,2023-05-30,FOU999
+PRD0098,Huile Nature 98,boissons,Sivop,litre,5600.07,32337.49,2023-01-15,FOU013
+PRD0099,Lait Nature 99,Boissons,Samsung,litre,32675.18,58605.78,2024-12-10,FOU005
+PRD0100,Jus Premium 100,Électroménager,Sivop,litre,10429.87,11094.72,2022-01-29,FOU022
+PRD0101,Eau Classic 101,Produits frais,Unilever,unité,-43849.7,33380.19,2022-09-16,FOU013
+PRD0102,Pâtes Premium 102,PRODUITS FRAIS,IvoireDélice,paquet,12974.18,28931.37,2023-11-29,FOU031
+PRD0103,Riz 1L 103,Boissons,Samsung,unité,37039.68,24282.16,2022-06-01,FOU030
+PRD0104,Yaourt Nature 104,Électroménager,IvoireDélice,kg,6926.59,33945.24,2023-09-15,FOU039
+PRD0105,Lait Premium 105,Alimentation,Omo,carton,27382.71,47528.15,2023-04-08,FOU022
+PRD0106,Sucre 500g 106,Électroménager,Samsung,litre,38742.46,59405.86,2023-09-18,FOU038
+PRD0107,Détergent Premium 107,Électroménager,Mixa,unité,42654.66,12784.16,2023-03-09,FOU037
+PRD0108,Yaourt Premium 108,Entretien,Nescafé,kg,8028.16,"4873,87",2022-01-06,FOU022
+PRD0109,Pâtes Nature 109,Cosmétiques,Mixa,carton,13283.85,14195.98,2023-08-03,FOU040
+PRD0110,Pâtes Premium 110,Produits frais,Sivop,litre,35505.3,37653.46,2025-09-16,FOU999
+PRD0111,Sucre Premium 111,Boissons,Omo,kg,29231.65,54541.32,2022-10-19,FOU027
+PRD0112,Riz Classic 112,Alimentation,Unilever,paquet,33765.86,34324.74,2023-08-15,FOU022
+PRD0113,Huile 500g 113,Cosmétiques,Unilever,carton,42434.76,30228.14,2024-10-08,FOU011
+PRD0114,Huile Familial 114,Cosmétiques,IvoireDélice,carton,33120.39,36381.33,2022-02-22,FOU007
+PRD0115,Lait Nature 115,Alimentation,Mixa,paquet,42797.69,59974.52,2025-10-08,FOU030
+PRD0116,Détergent Premium 116,Entretien,Nescafé,carton,23473.63,"26756,87",2023-07-24,FOU003
+PRD0117,Détergent 500g 117,Boissons,Samsung,unité,21282.97,24737.55,2023-10-20,FOU999
+PRD0118,Huile Original 118,Produits frais,Nescafé,litre,18671.12,29929.95,2025-09-18,FOU015
+PRD0119,Eau Premium 119,Cosmétiques,Samsung,unité,-14324.64,19667.12,2024-04-07,FOU001
+PRD0120,Riz Nature 120,électroménager,Omo,carton,18742.83,11579.92,2024-01-11,FOU015
+PRD0014,Yaourt Classic 14,Boissons,LocalFresh,paquet,3092.86,23144.51,2024-08-16,FOU004
+PRD0003,Jus Classic 3,Entretien,Sivop,litre,4823.91,23043.67,2024-01-06,FOU038
+PRD0026,Eau Classic 26,Boissons,Mixa,,21402.03,47163.32,2024-04-13,FOU007
+PRD0017,Savon Familial 17,Électroménager,Coca-Cola,litre,37914.7,30656.71,2023-02-12,FOU028
+PRD0020,Riz Classic 20,Boissons,Mixa,unité,4082.99,29365.03,2022-05-22,FOU004
