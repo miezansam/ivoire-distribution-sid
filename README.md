@@ -13,7 +13,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 ## Avancement
 
 - [x] Étape 0 : environnement
-- [ ] Étape 1 : extraction
+- [x] Étape 1 : extraction
 - [ ] Étape 2 : audit
 - [ ] Étape 3 : règles de nettoyage
 - [ ] Étape 4 : staging
@@ -49,3 +49,14 @@ Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine.
    python etl/config.py
    ```
    Si tout va bien, la version de PostgreSQL s'affiche.
+
+6. Créer les schémas de la base :
+   ```
+   docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base> < sql/01_schemas.sql
+   ```
+   (remplacer `<utilisateur>` et `<base>` par les valeurs de son `.env`)
+7. Charger les fichiers bruts dans `old_data` :
+   ```
+   python etl/extraction.py
+   ```
+   Le script affiche le nombre de lignes chargées pour chacune des 7 tables. On peut le relancer sans risque : les tables sont remplacées à chaque fois, sans doublons.
