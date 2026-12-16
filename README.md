@@ -14,7 +14,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 
 - [x] Étape 0 : environnement
 - [x] Étape 1 : extraction
-- [ ] Étape 2 : audit
+- [x] Étape 2 : audit
 - [ ] Étape 3 : règles de nettoyage
 - [ ] Étape 4 : staging
 - [ ] Étape 5 : data warehouse
@@ -60,3 +60,17 @@ Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine.
    python etl/extraction.py
    ```
    Le script affiche le nombre de lignes chargées pour chacune des 7 tables. On peut le relancer sans risque : les tables sont remplacées à chaque fois, sans doublons.
+
+8. Lancer l'audit de qualité sur les données brutes :
+   ```
+   python etl/audit.py
+   ```
+   Le rapport est écrit dans `output/audit_avant.md` : valeurs vides, doublons, formats de dates, valeurs impossibles et lignes orphelines, table par table. Le détail de l'analyse, faite d'abord à la main, se trouve dans `notebooks/02_audit.ipynb`.
+
+
+## Organisation du dépôt
+
+- `etl/` : scripts Python (connexion, extraction, audit)
+- `sql/` : scripts de création des schémas
+- `notebooks/` : explorations faites à la main avant d'écrire les scripts
+- `output/` : rapports générés (audit)
