@@ -1,5 +1,6 @@
 import re
 import pandas as pd
+import unicodedata
 
 NOMBRES_LETTRES = {"zero": 0, "un": 1, "deux": 2, "trois": 3, "quatre": 4,
                    "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9,
@@ -65,6 +66,30 @@ def normaliser_sexe(v):
     if v is None:
         return None
     return SEXES.get(v.lower())
+
+def sans_accents(v):
+    return "".join(c for c in unicodedata.normalize("NFD", v) if unicodedata.category(c) != "Mn")
+
+def normaliser_paiement(v):
+    """14 écritures -> 4 modes ; inconnu -> None"""
+    v = nettoyer_texte(v)
+    if v is None:
+        return None
+    v = sans_accents(v.lower())
+    if "mobile" in v or "momo" in v:
+        return "Mobile Money"
+    if "carte" in v or v == "cb":
+        return "Carte bancaire"
+    if "cheque" in v:
+        return "Chèque"
+    if "espece" in v or "cash" in v:
+        return "Espèces"
+    return None
+
+def normaliser_statut(v):
+    """Validée / VALIDEE -> VALIDEE"""
+    v = nettoyer_texte(v)
+    return sans_accents(v).upper() if v else None
 
 if __name__ == "__main__":
     print(en_nombre("3,5"), en_nombre("deux"), en_nombre("1 200 FCFA"), en_nombre("abc"))
