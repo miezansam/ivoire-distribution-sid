@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 import pandas as pd
-from regles import nettoyer_texte, en_date, en_nombre, corriger_email, normaliser_sexe, normaliser_paiement, normaliser_statut
+from regles import nettoyer_texte, en_date, en_nombre, corriger_email, normaliser_sexe, normaliser_paiement, normaliser_statut, en_remise
 
 def creer_rejets(df, table, cle, motif):
     """transforme des lignes brutes en lignes de la table rejets"""
@@ -190,6 +190,48 @@ def transformer_ventes(brut, codes_magasins):
           f"{len(df)} gardés, {len(rejets)} rejetés")
     return df, rejets
 
+def transformer_lignes_ventes(brut, numeros_ventes, codes_produits):
+    df = brut.copy()
+    nb_lu = len(df)
+
+    # 1. doublons exacts
+    df = df.drop(columns=["date_chargement"])
+    avant = len(df)
+    df = df.drop_duplicates()
+    nb_doublons = avant - len(df)
+
+    # 2. nettoyage
+    for col in df.columns:
+        df[col] = df[col].map(nettoyer_texte)
+    df["quantite"] = df["quantite"].map(en_nombre)
+    df["prix_unitaire"] = df["prix_unitaire"].map(en_nombre)
+    df["remise"] = df["remise"].map(en_remise)
+
+    # 3. rejets, une règle à la fois
+    liste_rejets = []
+    regles_rejet = [
+        ("quantité manquante ou illisible", lambda d: d["quantite"].isna()),
+        ("quantité nulle",                  lambda d: d["quantite"] == 0),
+        ("quantité négative",               lambda d: d["quantite"] < 0),
+        ("prix unitaire invalide",          lambda d: d["prix_unitaire"].isna() | (d["prix_unitaire"] <= 0)),
+        ("remise invalide",                 lambda d: d["remise"].isna()),
+        ("vente inexistante ou rejetée",    lambda d: ~d["numero_vente"].isin(numeros_ventes)),
+        ("produit inexistant",              lambda d: ~d["code_produit"].isin(codes_produits)),
+        ("doublon (vente, produit)",        lambda d: d.duplicated(["numero_vente", "code_produit"], keep=False)),
+    ]
+    for motif, condition in regles_rejet:
+        r = condition(df)
+        liste_rejets.append(creer_rejets(brut.loc[df[r].index], "lignes_ventes", "id_ligne", motif))
+        df = df[~r]
+    rejets = pd.concat(liste_rejets, ignore_index=True)
+
+    # 4. montant recalculé (on ne fait pas confiance au montant source)
+    df["montant_ligne"] = (df["quantite"] * df["prix_unitaire"] * (1 - df["remise"])).round(2)
+
+    print(f"lignes_ventes : {nb_lu} lus, {nb_doublons} doublons exacts, "
+          f"{len(df)} gardés, {len(rejets)} rejetés")
+    return df, rejets
+
 if __name__ == "__main__":
     from config import engine
     brut = pd.read_sql("SELECT * FROM old_data.clients", engine)
@@ -199,3 +241,5 @@ if __name__ == "__main__":
     propre_f, rejets_f = transformer_fournisseurs(pd.read_sql("SELECT * FROM old_data.fournisseurs", engine))
     propre_m, rejets_m = transformer_magasins(pd.read_sql("SELECT * FROM old_data.magasins", engine))
     propre_v, rejets_v = transformer_ventes(pd.read_sql("SELECT * FROM old_data.ventes", engine), propre_m["code_magasin"])
+    propre_l, rejets_l = transformer_lignes_ventes(pd.read_sql("SELECT * FROM old_data.lignes_ventes", engine),
+    propre_v["numero_vente"], propre_p["code_produit"])
