@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 import pandas as pd
-from regles import nettoyer_texte, en_date, corriger_email, normaliser_sexe
+from regles import nettoyer_texte, en_date, en_nombre, corriger_email, normaliser_sexe
 
 def creer_rejets(df, table, cle, motif):
     """transforme des lignes brutes en lignes de la table rejets"""
@@ -42,9 +42,85 @@ def transformer_clients(brut):
     print(f"clients : {nb_lu} lus, {nb_doublons} doublons exacts retirés, {len(df)} gardés, {len(rejets)} rejetés")
     return df, rejets
 
+UNITES = {"litre": "litre", "l": "litre", "unité": "unité", "unite": "unité",
+          "pcs": "unité", "kg": "kg","carton": "carton", "paquet": "paquet"}
+
+def transformer_produits(brut, codes_fournisseurs):
+    df = brut.copy()
+    nb_lu = len(df)
+
+    # 1. doublons exacts
+    df = df.drop(columns=["date_chargement"])
+    avant = len(df)
+    df = df.drop_duplicates()
+    nb_doublons = avant - len(df)
+
+    # 2. nettoyage
+    for col in df.columns:
+        df[col] = df[col].map(nettoyer_texte)
+    df["categorie"] = df["categorie"].str.capitalize()
+    df["unite_mesure"] = df["unite_mesure"].str.lower().map(UNITES)
+    df["prix_achat"] = df["prix_achat"].map(en_nombre)
+    df["prix_vente"] = df["prix_vente"].map(en_nombre)
+    df["date_creation"] = df["date_creation"].map(en_date)
+
+    # 3. prix d'achat négatif : on vide la colonne, on garde le produit
+    nb_prix_neg = (df["prix_achat"] < 0).sum()
+    df.loc[df["prix_achat"] < 0, "prix_achat"] = None
+
+    # 4. fournisseur inexistant (FOU999) : on vide le lien
+    inconnu = ~df["code_fournisseur"].isin(codes_fournisseurs)
+    nb_fou_inconnu = inconnu.sum()
+    df.loc[inconnu, "code_fournisseur"] = None
+
+    # 5. marge négative : on garde mais on compte (cas à signaler)
+    nb_marge_neg = (df["prix_achat"] >= df["prix_vente"]).sum()
+
+    # 6. doublons sur la clé
+    dup = df.duplicated("code_produit", keep=False)
+    rejets = creer_rejets(df[dup], "produits", "code_produit", "doublon code_produit avec contenu différent")
+    df = df[~dup]
+
+    print(f"produits : {nb_lu} lus, {nb_doublons} doublons exacts, {nb_prix_neg} prix_achat négatifs vidés, "
+          f"{nb_fou_inconnu} fournisseurs inconnus vidés, {nb_marge_neg} achat >= vente, "
+          f"{len(df)} gardés, {len(rejets)} rejetés")
+    return df, rejets
+
+def transformer_fournisseurs(brut):
+    df = brut.copy()
+    nb_lu = len(df)
+
+    # 1. doublons exacts
+    df = df.drop(columns=["date_chargement"])
+    avant = len(df)
+    df = df.drop_duplicates()
+    nb_doublons = avant - len(df)
+
+    # 2. nettoyage
+    for col in df.columns:
+        df[col] = df[col].map(nettoyer_texte)
+    df["ville"] = df["ville"].str.title()
+    df["email"] = df["email"].map(corriger_email)
+
+    # 3. doublons sur la clé : pas de date pour choisir, on rejette
+    dup = df.duplicated("code_fournisseur", keep=False)
+    rejets = creer_rejets(df[dup], "fournisseurs", "code_fournisseur",
+                          "doublon code_fournisseur avec contenu différent")
+    df = df[~dup]
+
+    print(f"fournisseurs : {nb_lu} lus, {nb_doublons} doublons exacts retirés, "
+          f"{len(df)} gardés, {len(rejets)} rejetés")
+    return df, rejets
+
 if __name__ == "__main__":
     from config import engine
     brut = pd.read_sql("SELECT * FROM old_data.clients", engine)
     propre, rejets = transformer_clients(brut)
+    codes_fou = pd.read_sql("SELECT code_fournisseur FROM old_data.fournisseurs", engine)["code_fournisseur"].str.strip()
+    propre_p, rejets_p = transformer_produits(pd.read_sql("SELECT * FROM old_data.produits", engine), codes_fou)
+    propre_f, rejets_f = transformer_fournisseurs(pd.read_sql("SELECT * FROM old_data.fournisseurs", engine))
     print(propre.head())
     print(rejets[["cle_source", "motif"]])
+    print(propre_p["unite_mesure"].value_counts(dropna=False))
+    
+    
