@@ -91,6 +91,18 @@ def normaliser_statut(v):
     v = nettoyer_texte(v)
     return sans_accents(v).upper() if v else None
 
+def en_remise(v):
+    """'10%' -> 0.1, '0,1' -> 0.1, '0.0' -> 0.0 ; hors [0;1] ou illisible -> None"""
+    v = nettoyer_texte(v)
+    if v is None:
+        return 0.0                      # pas de remise renseignée = pas de remise
+    n = en_nombre(v)
+    if n is None:
+        return None
+    if "%" in v:
+        n = n / 100
+    return n if 0 <= n <= 1 else None
+
 if __name__ == "__main__":
     print(en_nombre("3,5"), en_nombre("deux"), en_nombre("1 200 FCFA"), en_nombre("abc"))
     print(corriger_email(" jean.kouassi gmail.com"), corriger_email("contact(at)fournisseur.ci"), corriger_email("nimporte quoi"))
