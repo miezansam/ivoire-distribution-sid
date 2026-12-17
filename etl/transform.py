@@ -112,6 +112,43 @@ def transformer_fournisseurs(brut):
           f"{len(df)} gardés, {len(rejets)} rejetés")
     return df, rejets
 
+# Découpage officiel en 14 districts (2011). Abidjan et Yamoussoukro sont des districts autonomes.
+DISTRICTS = {
+    "Abidjan": "Abidjan", "Yamoussoukro": "Yamoussoukro",
+    "Bouaké": "Vallée du Bandama", "Korhogo": "Savanes",
+    "San-Pédro": "Bas-Sassandra", "Man": "Montagnes",
+    "Daloa": "Sassandra-Marahoué", "Abengourou": "Comoé",
+}
+
+def transformer_magasins(brut):
+    df = brut.copy()
+    nb_lu = len(df)
+
+    # 1. doublons exacts
+    df = df.drop(columns=["date_chargement"])
+    avant = len(df)
+    df = df.drop_duplicates()
+    nb_doublons = avant - len(df)
+
+    # 2. nettoyage
+    for col in df.columns:
+        df[col] = df[col].map(nettoyer_texte)
+    df["ville"] = df["ville"].str.title()
+    df["date_ouverture"] = df["date_ouverture"].map(en_date)
+
+    # 3. région recalculée depuis la ville (référentiel officiel)
+    nb_region_corrigee = (df["region"] != df["ville"].map(DISTRICTS)).sum()
+    df["region"] = df["ville"].map(DISTRICTS)   # ville absente du référentiel -> NULL
+
+    # 4. doublons sur la clé
+    dup = df.duplicated("code_magasin", keep=False)
+    rejets = creer_rejets(df[dup], "magasins", "code_magasin", "doublon code_magasin avec contenu différent")
+    df = df[~dup]
+
+    print(f"magasins : {nb_lu} lus, {nb_doublons} doublons exacts, "
+          f"{nb_region_corrigee} régions recalculées, {len(df)} gardés, {len(rejets)} rejetés")
+    return df, rejets
+
 if __name__ == "__main__":
     from config import engine
     brut = pd.read_sql("SELECT * FROM old_data.clients", engine)
@@ -119,8 +156,10 @@ if __name__ == "__main__":
     codes_fou = pd.read_sql("SELECT code_fournisseur FROM old_data.fournisseurs", engine)["code_fournisseur"].str.strip()
     propre_p, rejets_p = transformer_produits(pd.read_sql("SELECT * FROM old_data.produits", engine), codes_fou)
     propre_f, rejets_f = transformer_fournisseurs(pd.read_sql("SELECT * FROM old_data.fournisseurs", engine))
+    propre_m, rejets_m = transformer_magasins(pd.read_sql("SELECT * FROM old_data.magasins", engine))
     print(propre.head())
     print(rejets[["cle_source", "motif"]])
     print(propre_p["unite_mesure"].value_counts(dropna=False))
+    print(propre_m)
     
     
