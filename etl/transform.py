@@ -232,6 +232,46 @@ def transformer_lignes_ventes(brut, numeros_ventes, codes_produits):
           f"{len(df)} gardés, {len(rejets)} rejetés")
     return df, rejets
 
+def transformer_stocks(brut, codes_magasins, codes_produits):
+    df = brut.copy()
+    nb_lu = len(df)
+
+    # 1. doublons exacts
+    df = df.drop(columns=["date_chargement"])
+    avant = len(df)
+    df = df.drop_duplicates()
+    nb_doublons = avant - len(df)
+
+    # 2. nettoyage
+    for col in df.columns:
+        df[col] = df[col].map(nettoyer_texte)
+    df["date_inventaire"] = df["date_inventaire"].map(en_date)
+    for col in ["quantite_stock", "stock_minimum", "stock_maximum"]:
+        df[col] = df[col].map(en_nombre)
+
+    # 3. rejets, une règle à la fois
+    liste_rejets = []
+    regles_rejet = [
+        ("date impossible",                 lambda d: d["date_inventaire"].isna()),
+        ("quantité manquante ou illisible", lambda d: d["quantite_stock"].isna()),
+        ("quantité négative",               lambda d: d["quantite_stock"] < 0),
+        ("magasin inexistant",              lambda d: ~d["code_magasin"].isin(codes_magasins)),
+        ("produit inexistant",              lambda d: ~d["code_produit"].isin(codes_produits)),
+        ("doublon id_stock",                lambda d: d.duplicated("id_stock", keep=False)),
+    ]
+    for motif, condition in regles_rejet:
+        r = condition(df)
+        liste_rejets.append(creer_rejets(brut.loc[df[r].index], "stocks", "id_stock", motif))
+        df = df[~r]
+    rejets = pd.concat(liste_rejets, ignore_index=True)
+
+    # 4. seuils incohérents : on garde, on signale
+    nb_seuils = (df["stock_minimum"] > df["stock_maximum"]).sum()
+
+    print(f"stocks : {nb_lu} lus, {nb_doublons} doublons exacts, {nb_seuils} min > max, "
+          f"{len(df)} gardés, {len(rejets)} rejetés")
+    return df, rejets
+
 if __name__ == "__main__":
     from config import engine
     brut = pd.read_sql("SELECT * FROM old_data.clients", engine)
@@ -243,3 +283,6 @@ if __name__ == "__main__":
     propre_v, rejets_v = transformer_ventes(pd.read_sql("SELECT * FROM old_data.ventes", engine), propre_m["code_magasin"])
     propre_l, rejets_l = transformer_lignes_ventes(pd.read_sql("SELECT * FROM old_data.lignes_ventes", engine),
     propre_v["numero_vente"], propre_p["code_produit"])
+    propre_s, rejets_s = transformer_stocks(pd.read_sql("SELECT * FROM old_data.stocks", engine),
+    propre_m["code_magasin"], propre_p["code_produit"])
+    print(rejets_s["motif"].value_counts())
