@@ -1,6 +1,6 @@
 # IVOIRE DISTRIBUTION : ETL et Data Warehouse
 
-TP du module Système d'Information Décisionnel, Master 2 DATA-IA, Université Polytechnique de Bingerville.
+TP du module Système d'Information Décisionnel (SID), Master 2 DATA-IA, Université Polytechnique de Bingerville.
 
 IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses données sont éparpillées dans sept fichiers CSV assez sales. Dans ce projet, nous construisons la chaîne complète : extraction des fichiers, audit de qualité, nettoyage documenté, puis chargement dans un entrepôt PostgreSQL en étoile pour pouvoir analyser l'activité commerciale.
 
