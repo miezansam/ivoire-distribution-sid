@@ -16,21 +16,22 @@ def compter(schema, tables):
 
 
 # chaque fonction renvoie (lignes lues, chargées, rejetées)
-def bilan_extraction():
+# resultat = ce que l'étape a renvoyé (seul load_dwh renvoie son nombre de lignes ajoutées)
+def bilan_extraction(resultat):
     n = compter("old_data", TABLES)
     return n, n, 0
 
 
-def bilan_staging():
+def bilan_staging(resultat):
     return compter("old_data", TABLES), compter("new_data", TABLES), compter("new_data", ["rejets"])
 
 
-def bilan_entrepot():
+def bilan_entrepot(resultat):
     lues = compter("new_data", ["lignes_ventes", "stocks"])
-    return lues, compter("sid_data", ["fait_ventes", "fait_stocks"]), 0
+    return lues, resultat, 0
 
 
-def bilan_controles():
+def bilan_controles(resultat):
     return None, None, None
 
 
@@ -64,8 +65,8 @@ def main():
         print(f"\n--- {nom} ---")
         debut = datetime.now()
         try:
-            lancer()
-            bilan = faire_bilan()
+            resultat = lancer()
+            bilan = faire_bilan(resultat)
         except Exception as e:
             journaliser(execution, nom, debut, (None, None, None), "ERREUR", str(e)[:500])
             print(f"Échec de l'étape {nom} : {str(e)[:500]}")
