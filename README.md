@@ -1,6 +1,6 @@
 # IVOIRE DISTRIBUTION : ETL et Data Warehouse
 
-TP du module Système d'Information Décisionnel (SID), Master 2 DATA-IA, Université Polytechnique de Bingerville.
+TP du module Système d'Information Décisionnel, Master 2 DATA-IA, Université Polytechnique de Bingerville.
 
 IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses données sont éparpillées dans sept fichiers CSV assez sales. Dans ce projet, nous construisons la chaîne complète : extraction des fichiers, audit de qualité, nettoyage documenté, puis chargement dans un entrepôt PostgreSQL en étoile pour pouvoir analyser l'activité commerciale.
 
@@ -19,7 +19,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 - [x] Étape 4 : staging
 - [x] Étape 5 : data warehouse
 - [x] Étape 6 : réexécutabilité et contrôles
-- [ ] Étape 7 : requêtes d'analyse
+- [x] Étape 7 : requêtes d'analyse
 - [ ] Étape 8 : approfondissement
 
 ## Architecture
@@ -139,6 +139,33 @@ Compare le staging et l'entrepôt : nombre de lignes de vente, nombre de relevé
 
 Le chiffre d'affaires ne compte que les ventes `VALIDEE`. Il est de 306 234 366 F, avec 6 centimes d'écart entre les deux schémas.
 
+### 7. Requêtes d'analyse
+
+```
+type sql\04_requetes_analyse.sql | docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base>
+```
+Le fichier contient dix requêtes commentées. Toutes les ventes comptées sont au statut `VALIDEE`.
+
+## Résultats
+
+| Question | Réponse |
+|---|---|
+| CA global | 306 234 366 F pour 997 ventes |
+| Meilleur magasin sur toute la période | MAG02, 44,9 millions de F |
+| Première catégorie | Cosmétiques, 24,4 % du CA |
+| Produit le plus vendu en quantité | Eau Classic 26 (PRD0026), 152 unités |
+| Meilleur panier moyen | MAG05, 334 492 F |
+| Produits sous le stock minimum | 138 couples magasin / produit |
+| Évolution de janvier à novembre, 2025 par rapport à 2024 | -1,7 % |
+
+## Limites
+
+- Seul un tiers du CA environ est rattaché à un client connu. Le reste vient de ventes sans client ou de codes absents du fichier clients. Le classement des meilleurs clients est donc partiel.
+- Les ventes annulées ou en cours représentent 38 % du montant total, ce qui est très élevé et serait à vérifier avec l'entreprise.
+- Les ventes de 2025 s'arrêtent fin novembre, on ne peut pas comparer directement les deux années complètes.
+- Presque toutes les alertes de stock concernent une quantité de 20. Elle vient sans doute de la valeur « vingt », très fréquente dans le fichier source.
+- Certains noms de magasins ne correspondent pas à leur ville (Cocody à Bouaké par exemple). Nous les avons gardés tels quels et nous utilisons le code du magasin.
+
 ## Organisation du dépôt
 
 - `data/raw/` : fichiers CSV sources, jamais modifiés
@@ -151,7 +178,7 @@ Le chiffre d'affaires ne compte que les ventes `VALIDEE`. Il est de 306 234 366 
   - `load_dwh.py` : chargement de `sid_data`
   - `controles.py` : comparaison entre `new_data` et `sid_data`
   - `main.py` : lance toute la chaîne et remplit le journal
-- `sql/` : création des schémas et des tables
+- `sql/` : création des schémas et des tables, requêtes d'analyse
 - `docs/` : règles de nettoyage et schéma en étoile
 - `notebooks/` : explorations faites à la main avant d'écrire les scripts
 - `output/` : rapports d'audit générés
