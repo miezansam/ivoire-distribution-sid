@@ -17,14 +17,24 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 - [x] Étape 2 : audit
 - [x] Étape 3 : règles de nettoyage
 - [x] Étape 4 : staging
-- [ ] Étape 5 : data warehouse
+- [x] Étape 5 : data warehouse
 - [ ] Étape 6 : réexécutabilité et contrôles
 - [ ] Étape 7 : requêtes d'analyse
 - [ ] Étape 8 : approfondissement
 
+## Architecture
+
+Les données passent par trois schémas de la même base :
+
+| Schéma | Contenu |
+|---|---|
+| `old_data` | copie brute des 7 fichiers CSV, tout en texte |
+| `new_data` | données nettoyées avec les bons types, et table `rejets` |
+| `sid_data` | entrepôt en étoile : 4 dimensions et 2 tables de faits |
+
 ## Installation
 
-Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine.
+Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine. Les commandes sont données pour Windows et se lancent depuis la racine du projet.
 
 1. Cloner le dépôt puis se placer dans le dossier :
    ```
@@ -49,28 +59,80 @@ Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine.
    python etl/config.py
    ```
    Si tout va bien, la version de PostgreSQL s'affiche.
+6. Créer les schémas et les tables :
+   ```
+   type sql\01_schemas.sql | docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base>
+   type sql\02_new_data.sql | docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base>
+   type sql\03_sid_data.sql | docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base>
+   ```
+   (remplacer `<utilisateur>` et `<base>` par les valeurs de son `.env`, sans les chevrons)
 
-6. Créer les schémas de la base :
-   ```
-   docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base> < sql/01_schemas.sql
-   ```
-   (remplacer `<utilisateur>` et `<base>` par les valeurs de son `.env`)
-7. Charger les fichiers bruts dans `old_data` :
-   ```
-   python etl/extraction.py
-   ```
-   Le script affiche le nombre de lignes chargées pour chacune des 7 tables. On peut le relancer sans risque : les tables sont remplacées à chaque fois, sans doublons.
+## Exécution
 
-8. Lancer l'audit de qualité sur les données brutes :
-   ```
-   python etl/audit.py
-   ```
-   Le rapport est écrit dans `output/audit_avant.md` : valeurs vides, doublons, formats de dates, valeurs impossibles et lignes orphelines, table par table. Le détail de l'analyse, faite d'abord à la main, se trouve dans `notebooks/02_audit.ipynb`.
+Les scripts se lancent dans cet ordre. On peut les relancer sans risque : les tables sont vidées ou remplacées à chaque fois, sans doublons.
 
+### 1. Extraction
+
+```
+python etl/extraction.py
+```
+Charge les 7 fichiers dans `old_data`, sans rien modifier, et affiche le nombre de lignes par table.
+
+### 2. Audit des données brutes
+
+```
+python etl/audit.py
+```
+Le rapport est écrit dans `output/audit_avant.md` : valeurs vides, doublons, formats de dates, valeurs impossibles et lignes orphelines, table par table. Le détail de l'analyse, faite d'abord à la main, se trouve dans `notebooks/02_audit.ipynb`.
+
+### 3. Nettoyage et staging
+
+```
+python etl/load_staging.py
+```
+Applique les règles de `docs/regles_nettoyage.md`, puis charge les données propres dans `new_data`. Notre principe : corriger quand on est sûr de la valeur, rejeter quand il faudrait deviner. Les lignes rejetées ne sont pas perdues, elles vont dans `new_data.rejets` avec le motif et la ligne d'origine.
+
+| Table | Lignes lues | Doublons exacts | Gardées | Rejetées |
+|---|---|---|---|---|
+| fournisseurs | 41 | 1 | 40 | 0 |
+| clients | 512 | 10 | 500 | 2 |
+| produits | 125 | 5 | 120 | 0 |
+| magasins | 9 | 1 | 8 | 0 |
+| ventes | 1815 | 15 | 1764 | 36 |
+| lignes_ventes | 5413 | 25 | 3934 | 1454 |
+| stocks | 810 | 10 | 405 | 395 |
+
+Environ 27 % des lignes de vente sont rejetées, surtout à cause de quantités nulles ou négatives. Dans une vraie entreprise, il faudrait demander au métier si les quantités négatives sont des retours de marchandise.
+
+### 4. Audit après nettoyage
+
+```
+cd etl
+python -c "from audit import auditer; auditer('new_data', '../output/audit_apres.md')"
+cd ..
+```
+Il reste 562 ventes liées à des clients absents du fichier clients (CLI00501 à CLI00510). Nous les avons gardées volontairement pour ne pas fausser le chiffre d'affaires.
+
+### 5. Data warehouse
+
+```
+python etl/load_dwh.py
+```
+Remplit le schéma en étoile `sid_data` : deux tables de faits (`fait_ventes`, `fait_stocks`) et quatre dimensions (date, client, magasin, produit). Tout se fait dans une seule transaction : si une étape échoue, rien n'est enregistré.
+
+Résultat : 3934 lignes de vente et 405 relevés de stock. Le montant total est le même qu'en staging, à 9 centimes près (arrondis). Le diagramme et les choix de modélisation sont dans `docs/schema_etoile.md`.
 
 ## Organisation du dépôt
 
-- `etl/` : scripts Python (connexion, extraction, audit)
-- `sql/` : scripts de création des schémas
+- `data/raw/` : fichiers CSV sources, jamais modifiés
+- `etl/` : scripts Python
+  - `config.py` : connexion à la base
+  - `extraction.py` : CSV vers `old_data`
+  - `audit.py` : rapport de qualité, avant et après nettoyage
+  - `regles.py` et `transform.py` : fonctions de nettoyage
+  - `load_staging.py` : chargement de `new_data`
+  - `load_dwh.py` : chargement de `sid_data`
+- `sql/` : création des schémas et des tables
+- `docs/` : règles de nettoyage et schéma en étoile
 - `notebooks/` : explorations faites à la main avant d'écrire les scripts
-- `output/` : rapports générés (audit)
+- `output/` : rapports d'audit générés
