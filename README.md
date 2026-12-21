@@ -16,7 +16,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 - [x] Étape 1 : extraction
 - [x] Étape 2 : audit
 - [x] Étape 3 : règles de nettoyage
-- [ ] Étape 4 : staging
+- [x] Étape 4 : staging
 - [ ] Étape 5 : data warehouse
 - [ ] Étape 6 : réexécutabilité et contrôles
 - [ ] Étape 7 : requêtes d'analyse
