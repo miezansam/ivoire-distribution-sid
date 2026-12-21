@@ -45,8 +45,8 @@
 - `telephone` : 1 vides (2.5%)
 
 ## stocks
-- 407 lignes
-- doublons : 0 exacts, 1 sur la clé ['code_magasin', 'code_produit', 'date_inventaire']
+- 405 lignes
+- doublons : 0 exacts, 0 sur la clé ['code_magasin', 'code_produit', 'date_inventaire']
 - `date_inventaire` : 1 format(s) ['9999-99-99']
 - `quantite_stock` : 0 non numériques [], 0 négatifs, 1 à zéro
 - `stock_minimum` : 0 non numériques [], 0 négatifs, 0 à zéro
