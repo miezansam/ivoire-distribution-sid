@@ -1,6 +1,6 @@
 # IVOIRE DISTRIBUTION : ETL et Data Warehouse
 
-TP du module Système d'Information Décisionnel, Master 2 DATA-IA, Université Polytechnique de Bingerville.
+TP du module Système d'Information Décisionnel (SID), Master 2 DATA-IA, Université Polytechnique de Bingerville.
 
 IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses données sont éparpillées dans sept fichiers CSV assez sales. Dans ce projet, nous construisons la chaîne complète : extraction des fichiers, audit de qualité, nettoyage documenté, puis chargement dans un entrepôt PostgreSQL en étoile pour pouvoir analyser l'activité commerciale.
 
@@ -18,7 +18,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 - [x] Étape 3 : règles de nettoyage
 - [x] Étape 4 : staging
 - [x] Étape 5 : data warehouse
-- [ ] Étape 6 : réexécutabilité et contrôles
+- [x] Étape 6 : réexécutabilité et contrôles
 - [ ] Étape 7 : requêtes d'analyse
 - [ ] Étape 8 : approfondissement
 
@@ -29,7 +29,7 @@ Les données passent par trois schémas de la même base :
 | Schéma | Contenu |
 |---|---|
 | `old_data` | copie brute des 7 fichiers CSV, tout en texte |
-| `new_data` | données nettoyées avec les bons types, et table `rejets` |
+| `new_data` | données nettoyées avec les bons types, table `rejets` et journal `etl_log` |
 | `sid_data` | entrepôt en étoile : 4 dimensions et 2 tables de faits |
 
 ## Installation
@@ -69,7 +69,15 @@ Il faut avoir Docker Desktop, Python 3.11 et Git sur la machine. Les commandes s
 
 ## Exécution
 
-Les scripts se lancent dans cet ordre. On peut les relancer sans risque : les tables sont vidées ou remplacées à chaque fois, sans doublons.
+Une seule commande lance toute la chaîne :
+```
+python etl/main.py
+```
+Elle enchaîne l'extraction, le staging, l'entrepôt et les contrôles. Si une étape échoue, les suivantes ne sont pas lancées. On peut la relancer sans risque : les tables sont vidées ou remplacées à chaque fois, et deux lancements de suite donnent exactement les mêmes chiffres.
+
+Chaque étape laisse une trace dans `new_data.etl_log` (début, fin, lignes lues, chargées, rejetées, statut, message d'erreur). Cette table n'est jamais vidée.
+
+Les scripts peuvent aussi se lancer un par un, dans l'ordre ci-dessous. Les deux audits ne font pas partie de `main.py`, ils se lancent à part.
 
 ### 1. Extraction
 
@@ -122,6 +130,15 @@ Remplit le schéma en étoile `sid_data` : deux tables de faits (`fait_ventes`, 
 
 Résultat : 3934 lignes de vente et 405 relevés de stock. Le montant total est le même qu'en staging, à 9 centimes près (arrondis). Le diagramme et les choix de modélisation sont dans `docs/schema_etoile.md`.
 
+### 6. Contrôles
+
+```
+python etl/controles.py
+```
+Compare le staging et l'entrepôt : nombre de lignes de vente, nombre de relevés de stock, montant total et chiffre d'affaires. Les nombres de lignes doivent être identiques. Pour les montants, nous acceptons 1 F d'écart à cause des arrondis.
+
+Le chiffre d'affaires ne compte que les ventes `VALIDEE`. Il est de 306 234 366 F, avec 6 centimes d'écart entre les deux schémas.
+
 ## Organisation du dépôt
 
 - `data/raw/` : fichiers CSV sources, jamais modifiés
@@ -132,6 +149,8 @@ Résultat : 3934 lignes de vente et 405 relevés de stock. Le montant total est 
   - `regles.py` et `transform.py` : fonctions de nettoyage
   - `load_staging.py` : chargement de `new_data`
   - `load_dwh.py` : chargement de `sid_data`
+  - `controles.py` : comparaison entre `new_data` et `sid_data`
+  - `main.py` : lance toute la chaîne et remplit le journal
 - `sql/` : création des schémas et des tables
 - `docs/` : règles de nettoyage et schéma en étoile
 - `notebooks/` : explorations faites à la main avant d'écrire les scripts
