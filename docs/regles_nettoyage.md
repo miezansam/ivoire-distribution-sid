@@ -30,7 +30,7 @@ Les doublons exacts sont simplement retirés (on en garde un) et comptés dans l
 | Email avec un espace à la place du `@` | Corriger | Le `@` a clairement sauté |
 | Email encore invalide après correction | NULL | Le reste de la fiche est bon |
 
-cd## produits
+## produits
 
 | Problème | Action | Justification |
 |---|---|---|
@@ -53,6 +53,7 @@ cd## produits
 | Date impossible (`31/02/2025`) | Rejeter (« date impossible ») | Le jour n'existe pas, on ne peut pas deviner la bonne date |
 | Date `jj/mm/aaaa` | Lue jour/mois (format français) | Hypothèse cohérente avec les autres formats |
 | Vente `ANNULEE` | Garder, exclure du chiffre d'affaires | Ce n'est pas une erreur ; utile pour le taux d'annulation |
+| Vente `EN COURS` | Garder, exclure du chiffre d'affaires | Elle peut encore être annulée, seules les ventes `VALIDEE` comptent |
 
 ## lignes_ventes
 
