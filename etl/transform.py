@@ -258,6 +258,7 @@ def transformer_stocks(brut, codes_magasins, codes_produits):
         ("magasin inexistant",              lambda d: ~d["code_magasin"].isin(codes_magasins)),
         ("produit inexistant",              lambda d: ~d["code_produit"].isin(codes_produits)),
         ("doublon id_stock",                lambda d: d.duplicated("id_stock", keep=False)),
+        ("doublon (magasin, produit, date)", lambda d: d.duplicated(["code_magasin", "code_produit", "date_inventaire"], keep=False)),
     ]
     for motif, condition in regles_rejet:
         r = condition(df)
