@@ -30,7 +30,7 @@ Les doublons exacts sont simplement retirés (on en garde un) et comptés dans l
 | Email avec un espace à la place du `@` | Corriger | Le `@` a clairement sauté |
 | Email encore invalide après correction | NULL | Le reste de la fiche est bon |
 
-## produits
+cd## produits
 
 | Problème | Action | Justification |
 |---|---|---|
@@ -97,3 +97,4 @@ Les doublons exacts sont simplement retirés (on en garde un) et comptés dans l
 | Plusieurs formats de date | Corriger | La date est la même |
 | Produit inexistant | Rejeter (« produit inexistant ») | Intégrité référentielle |
 | Magasin `MAG77` (20) | Rejeter (« magasin inexistant ») | Impossible de deviner le magasin |
+| Deux relevés pour le même magasin, produit et date, avec des seuils différents (STK000148, STK000742) | Rejeter les deux (« doublon (magasin, produit, date) ») | On ne sait pas quel seuil est le bon |
