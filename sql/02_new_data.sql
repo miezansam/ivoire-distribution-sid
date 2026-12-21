@@ -78,3 +78,16 @@ CREATE TABLE IF NOT EXISTS new_data.rejets (
     donnees_brutes TEXT,
     date_execution TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS new_data.etl_log (
+    id              SERIAL PRIMARY KEY,
+    execution       TIMESTAMP NOT NULL,   -- identique pour toutes les etapes d'un lancement
+    etape           VARCHAR(30) NOT NULL,
+    debut           TIMESTAMP NOT NULL,
+    fin             TIMESTAMP NOT NULL,
+    lignes_lues     INTEGER,
+    lignes_chargees INTEGER,
+    lignes_rejetees INTEGER,
+    statut          VARCHAR(10) NOT NULL,
+    message         TEXT
+);
