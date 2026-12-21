@@ -285,4 +285,3 @@ if __name__ == "__main__":
     propre_v["numero_vente"], propre_p["code_produit"])
     propre_s, rejets_s = transformer_stocks(pd.read_sql("SELECT * FROM old_data.stocks", engine),
     propre_m["code_magasin"], propre_p["code_produit"])
-    print(rejets_s["motif"].value_counts())
