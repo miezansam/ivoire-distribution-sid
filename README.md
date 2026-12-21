@@ -20,7 +20,7 @@ IVOIRE DISTRIBUTION possède plusieurs magasins en Côte d'Ivoire, et ses donné
 - [x] Étape 5 : data warehouse
 - [x] Étape 6 : réexécutabilité et contrôles
 - [x] Étape 7 : requêtes d'analyse
-- [ ] Étape 8 : approfondissement
+- [x] Étape 8 : approfondissement
 
 ## Architecture
 
@@ -73,7 +73,12 @@ Une seule commande lance toute la chaîne :
 ```
 python etl/main.py
 ```
-Elle enchaîne l'extraction, le staging, l'entrepôt et les contrôles. Si une étape échoue, les suivantes ne sont pas lancées. On peut la relancer sans risque : les tables sont vidées ou remplacées à chaque fois, et deux lancements de suite donnent exactement les mêmes chiffres.
+Elle enchaîne l'extraction, le staging, l'entrepôt et les contrôles. Si une étape échoue, les suivantes ne sont pas lancées. On peut la relancer sans risque : `old_data` et `new_data` sont rechargés entièrement, et l'entrepôt ne reçoit que les nouvelles lignes. Deux lancements de suite donnent exactement les mêmes chiffres.
+
+Pour reconstruire l'entrepôt depuis zéro (l'historique des produits est alors perdu) :
+```
+python etl/main.py --complet
+```
 
 Chaque étape laisse une trace dans `new_data.etl_log` (début, fin, lignes lues, chargées, rejetées, statut, message d'erreur). Cette table n'est jamais vidée.
 
@@ -126,7 +131,7 @@ Il reste 562 ventes liées à des clients absents du fichier clients (CLI00501 �
 ```
 python etl/load_dwh.py
 ```
-Remplit le schéma en étoile `sid_data` : deux tables de faits (`fait_ventes`, `fait_stocks`) et quatre dimensions (date, client, magasin, produit). Tout se fait dans une seule transaction : si une étape échoue, rien n'est enregistré.
+Remplit le schéma en étoile `sid_data` : deux tables de faits (`fait_ventes`, `fait_stocks`) et quatre dimensions (date, client, magasin, produit). Le chargement est incrémental : seules les nouvelles lignes sont ajoutées, et un changement de prix crée une nouvelle version du produit (SCD2). Tout se fait dans une seule transaction : si une étape échoue, rien n'est enregistré.
 
 Résultat : 3934 lignes de vente et 405 relevés de stock. Le montant total est le même qu'en staging, à 9 centimes près (arrondis). Le diagramme et les choix de modélisation sont dans `docs/schema_etoile.md`.
 
@@ -145,6 +150,10 @@ Le chiffre d'affaires ne compte que les ventes `VALIDEE`. Il est de 306 234 366 
 type sql\04_requetes_analyse.sql | docker exec -i postgres-ivoire-distribution psql -U <utilisateur> -d <base>
 ```
 Le fichier contient dix requêtes commentées. Toutes les ventes comptées sont au statut `VALIDEE`.
+
+### 8. Approfondissement
+
+Le chargement incrémental, l'historique des produits, la traçabilité des rejets, la réconciliation du CA et la planification sont expliqués dans `docs/approfondissement.md`. Le fichier `lancer_etl.bat` sert à lancer la chaîne depuis le Planificateur de tâches de Windows.
 
 ## Résultats
 
@@ -179,6 +188,7 @@ Le fichier contient dix requêtes commentées. Toutes les ventes comptées sont 
   - `controles.py` : comparaison entre `new_data` et `sid_data`
   - `main.py` : lance toute la chaîne et remplit le journal
 - `sql/` : création des schémas et des tables, requêtes d'analyse
-- `docs/` : règles de nettoyage et schéma en étoile
+- `docs/` : règles de nettoyage, schéma en étoile et questions d'approfondissement
 - `notebooks/` : explorations faites à la main avant d'écrire les scripts
 - `output/` : rapports d'audit générés
+- `lancer_etl.bat` : lancement planifié sous Windows
