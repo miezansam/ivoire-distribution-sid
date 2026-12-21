@@ -31,10 +31,13 @@ def lire(schema, table):
     return df.drop(columns=["date_chargement"], errors="ignore")
 
 
-def vides(df):
-    n = (df == "").sum()
-    return n[n > 0]
+def est_vide(s):
+    return s.isna() | (s.astype(str) == "")
 
+
+def vides(df):
+    n = df.apply(est_vide).sum()
+    return n[n > 0]
 
 def doublons(df, cle):
     return df.duplicated().sum(), df.duplicated(subset=cle).sum()
@@ -46,9 +49,8 @@ def en_nombre(df, col):
 
 def non_numeriques(df, col):
     v = en_nombre(df, col)
-    masque = v.isna() & (df[col] != "")
+    masque = v.isna() & ~est_vide(df[col])
     return masque.sum(), list(df.loc[masque, col].unique()[:5])
-
 
 def negatifs(df, col):
     return (en_nombre(df, col) < 0).sum()
@@ -64,13 +66,13 @@ def hors_bornes(df, col, mini, maxi):
 
 
 def formats_dates(df, col):
-    return df[col].str.replace(r"\d", "9", regex=True).value_counts()
-
+    return (df[col].dropna().astype(str)
+            .str.replace(r"\d", "9", regex=True)
+            .value_counts())
 
 def orphelins(df, col, ref, col_ref):
-    masque = (~df[col].isin(ref[col_ref])) & (df[col] != "")
+    masque = ~df[col].isin(ref[col_ref]) & ~est_vide(df[col])
     return masque.sum(), list(df.loc[masque, col].unique()[:5])
-
 
 def auditer(schema="old_data", fichier="output/audit_avant.md"):
     data = {t: lire(schema, t) for t in TABLES}
@@ -108,8 +110,8 @@ def auditer(schema="old_data", fichier="output/audit_avant.md"):
     for t, col, ref, col_ref in LIENS:
         n, exemples = orphelins(data[t], col, data[ref], col_ref)
         lignes.append(f"- {t}.{col} → {ref} : {n} orphelins {exemples}")
-
-    os.makedirs("output", exist_ok=True)
+    
+    os.makedirs(os.path.dirname(fichier) or ".", exist_ok=True)
     with open(fichier, "w", encoding="utf-8") as f:
         f.write("\n".join(lignes) + "\n")
     print(f"Audit écrit dans {fichier}")
